@@ -1,26 +1,162 @@
-# LogIT — AI-Powered Observability and Incident Response Platform
+# LogIT
 
-A full-stack incident management platform. Next.js and TypeScript provide the command center, FastAPI manages authenticated APIs, PostgreSQL stores durable incident state, pgvector supports semantic runbook retrieval, and Redis/Celery process investigations asynchronously. An OpenAI-compatible language model generates cited hypotheses and postmortem drafts.
+### AI-Powered Observability and Incident Response Platform
 
-## Local walkthrough
+[![Live application](https://img.shields.io/badge/Live%20application-LogIT-8257e6)](https://logit.c17aebc4.nip.io/)
+[![Interactive demo](https://img.shields.io/badge/Interactive%20demo-Try%20it-8257e6)](https://logit.c17aebc4.nip.io/demo/)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Celery-DC382D?logo=redis&logoColor=white)
 
-Open http://localhost:3001/ and sign in with your existing administrator email and password. Public signups submit an access request to the configured owner workspace. Select **Settings → Organization members → Approve access** to assign a viewer, engineer, or manager role. Only approved users can sign in. Sample workspace access is disabled by default.
+LogIT is a full-stack observability and incident response application that helps engineering teams detect software failures, investigate their potential causes, coordinate responders and document recovery. It brings service health, application logs, incident workflows, AI-assisted analysis and operational reporting into one responsive workspace.
 
-1. Register a monitored service, then use **Simulate incident** to create a synthetic incident. Open the incident and select Investigate to enqueue a fresh AI report.
-2. Assign an engineer, update to Investigating, record an investigation note, and simulate recovery from the header button.
-3. Enter the confirmed investigation outcome and resolve. The background worker drafts a postmortem.
-4. Review and approve the draft as an administrator or manager. The approved report becomes searchable in the knowledge base.
-5. Inspect log explorer, service health, analytics, and Settings.
+The project demonstrates backend system design, concurrency-safe data processing, real-time communication, role-based authorization, machine learning and cloud deployment.
 
-## Local development
+## Try LogIT
 
-For the already configured Mac, run `bash scripts/start-local.sh` to restart the local stack after shutdown.
+| Resource | Link |
+| --- | --- |
+| Live application | [Open LogIT](https://logit.c17aebc4.nip.io/) |
+| Interactive incident drill | [Try the live demo](https://logit.c17aebc4.nip.io/demo/) |
+| Service status | [View service status](https://logit.c17aebc4.nip.io/status/) |
 
-Requirements: Node.js 20.9+, Python 3.14 (tested), PostgreSQL 17 with pgvector, Redis, and optionally an OpenAI-compatible model.
+**Suggested walkthrough**
 
-The local environment is already configured in the ignored `.env` file and uses project-owned PostgreSQL and Redis data under `.local/`. No credentials are tracked. The native database listens on port 55432, Redis on 56379, Ollama on 11435, FastAPI on 8000, and Next.js on 3001.
+1. Create an account with a username and password. Save the recovery code and sign in.
+2. Open the automatically generated checkout API incident and inspect the supporting logs.
+3. Ask AI Copilot, “Why is the checkout service failing?”
+4. Explore service monitoring, the incident timeline, dependency mapping and analytics.
+5. Simulate another failure, assign ownership, investigate, resolve and review the resulting postmortem.
 
-Install application dependencies:
+Each public account starts in an independent workspace with synthetic sample data. The hosted demo uses evidence search and optional on-device language generation in supported browsers. A self-hosted installation can additionally integrate configured OpenAI-compatible model providers for generative investigations and postmortems.
+
+## Features
+
+| Area | Capabilities |
+| --- | --- |
+| **Observability** | Service registration, authenticated log ingestion, health checks, latency and error-rate monitoring, log filters, live metrics and public service status |
+| **Incident detection** | Configurable error, latency and heartbeat rules, automatic incident creation, duplicate suppression, severity classification and incident simulation |
+| **AI investigation** | Conversational Copilot, evidence citations, model selection, runbook retrieval, investigation hypotheses, postmortem drafts and evidence-only fallback |
+| **Machine learning** | Isolation Forest latency anomaly detection, historical incident similarity and semantic retrieval through pgvector when embeddings are configured |
+| **Incident response** | Ownership, assignment, severity and status updates, notes, event timelines, on-call schedules, SLA tracking, automatic escalation and breach alerts |
+| **Service context** | Dependency mapping, shared-trace and cross-service incident correlation, deployment history and change correlation |
+| **Remediation** | Human-approved ingestion key rotation, approval tracking and an auditable remediation history |
+| **Reporting** | Incident history, resolution analytics, postmortem editing and approval, knowledge base and Markdown report exports |
+| **Collaboration** | Organization-scoped WebSocket updates and separate administrator, manager, engineer and viewer dashboards |
+| **Security** | Hashed passwords, secure session cookies, TOTP MFA, login rate limiting, access suspension, session revocation, key rotation, audit logs and log redaction |
+| **Deployment** | Responsive animated interface, Docker Compose, HTTPS reverse proxy, configurable log retention, scheduled backups and restore verification tooling |
+
+Email verification, email password recovery and SMTP/Slack notifications are available when configured in a self-hosted deployment. The public demo uses username-based registration and one-time recovery codes. Human-approved remediation currently supports service ingestion key rotation.
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript, CSS, Lucide icons |
+| Backend | Python 3.14, FastAPI, Uvicorn, Pydantic, Psycopg |
+| Database | PostgreSQL 17, pgvector |
+| Background processing | Redis, Celery workers and Celery Beat |
+| Machine learning | scikit-learn Isolation Forest, TF-IDF evidence ranking |
+| AI integration | OpenAI-compatible APIs, optional NaviGator Toolkit or local Ollama, browser on-device language model where available |
+| Real-time communication | WebSockets |
+| Security | Scrypt password hashing, SHA-256 token hashes, Fernet encryption, TOTP, role-based authorization |
+| Infrastructure | Docker, Docker Compose, Caddy, Ubuntu Linux, Oracle Cloud |
+| Testing | pytest, FastAPI TestClient, automated API integration tests |
+
+## System architecture
+
+```mermaid
+flowchart LR
+    U["Users / responders"] -->|HTTPS| C["Caddy reverse proxy"]
+    S["Monitored services"] -->|Authenticated JSON logs| C
+    C --> W["Next.js / React interface"]
+    C -->|REST and WebSocket| A["FastAPI"]
+    W -->|REST and WebSocket via proxy| C
+    A -->|SQL transactions| P[("PostgreSQL + pgvector")]
+    P -->|Durable jobs| J["Celery worker"]
+    B["Celery Beat"] --> R[("Redis broker")]
+    R --> J
+    J -->|Results and change events| P
+    J --> M["Detection, anomaly analysis and retrieval"]
+    J -.->|Optional redacted evidence| L["Configured LLM provider"]
+    J -.-> N["Optional SMTP / Slack"]
+    P -->|Durable change events| A
+    A -->|Workspace updates| C
+```
+
+The API handles incoming telemetry and authenticated workspace operations. PostgreSQL is the source of truth for services, logs, incidents, audit events, and investigation jobs. Celery processes durable jobs asynchronously, with Redis acting as its message broker. The frontend receives organization-scoped WebSocket invalidations and reloads affected data.
+
+### Incident lifecycle
+
+```mermaid
+flowchart LR
+    A["Ingest log or heartbeat"] --> B["Evaluate detection rules"]
+    B --> C["Create or update incident"]
+    C --> D["Investigate and assign responder"]
+    D --> E["Mitigate and resolve"]
+    E --> F["Draft postmortem"]
+    F --> G["Human review and approval"]
+    G --> H["Searchable knowledge base"]
+```
+
+### Architectural decisions
+
+- **Concurrency control** — Per-service serialization and a unique active-incident index suppress duplicate incidents when concurrent logs match the same rule.
+- **Atomic writes** — Incident state, event history and queued investigation jobs commit within PostgreSQL transactions.
+- **Optimistic locking** — Incident and postmortem revision numbers detect conflicting updates and protect against stale writes.
+- **Recoverable background work** — PostgreSQL job leases and `FOR UPDATE SKIP LOCKED` coordinate workers. Failed work can be retried within bounded attempts.
+- **Tenant isolation** — Authenticated queries scope workspace data by organization. Session checks and service-specific ingestion keys enforce authorization.
+- **Real-time synchronization** — WebSocket updates are driven by durable change events, with the database remaining authoritative after reconnection.
+- **Evidence-grounded AI** — Retrieved logs and runbook excerpts support hypotheses. The backend validates generated report structures and cited log IDs. Responders record the confirmed cause.
+
+## Roles and permissions
+
+| Role | Primary responsibilities |
+| --- | --- |
+| Administrator | Workspace configuration, members, roles, audit history, infrastructure monitoring and security |
+| Manager | Prioritize incidents, register services, assign responders, manage schedules and approve postmortems |
+| Engineer | Investigate assigned incidents, inspect evidence, update status and report findings |
+| Viewer | View service status, incident history and analytics |
+
+Public signups provision separate manager-owned workspaces. In the owner-managed installation, registration, email verification and administrator approval support controlled team membership.
+
+## Getting started locally
+
+### Requirements
+
+- Docker Engine and Docker Compose for containerized development
+- Node.js 20.9+ and Python 3.14 for native development
+- PostgreSQL 17 with pgvector and Redis for native services
+- Optional OpenAI-compatible model provider
+
+### Run with Docker
+
+Clone the repository, configure the example environment file, and start the development stack.
+
+```bash
+git clone https://github.com/srijachava/LogIT.git
+cd LogIT
+cp .env.example .env
+```
+
+Set a unique URL-safe `POSTGRES_PASSWORD` in `.env`. Generate a persistent Fernet key for `MFA_KEY` if enabling authenticator-based MFA. For provider-free testing, leave model credentials empty and use the default OpenAI-compatible base URL. Set `DEMO_MODE=true` if you want the local sample workspace.
+
+```bash
+docker compose up --build
+```
+
+For an owner-managed workspace, keep `DEMO_MODE=false` and provision an administrator through the trusted terminal prompt once the database starts.
+
+```bash
+docker compose exec api python -m app.provision_owner
+```
+
+Open [the local application](http://localhost:3001/) or [interactive FastAPI documentation](http://localhost:8000/docs).
+
+### Native development
+
+Configure `.env` with connection strings for your own PostgreSQL and Redis services. Then install dependencies.
 
 ```bash
 python3 -m venv .venv
@@ -30,95 +166,107 @@ npm ci
 npm run build
 ```
 
-Start the API from the repository root:
+Start the API and Celery worker in separate terminals from the repository root.
 
 ```bash
 cd backend
 ../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-In a separate terminal, start the worker from the repository root:
-
 ```bash
 cd backend
-../.venv/bin/python -m celery -A app.worker:celery worker --pool=solo --beat --schedule=../.local/celerybeat-schedule --loglevel=INFO
+../.venv/bin/python -m celery -A app.worker:celery worker --pool=solo --beat --loglevel=INFO
 ```
 
-Start the web application in another terminal:
+Start the frontend from the repository root.
 
 ```bash
 cd frontend
 npm start -- --hostname 127.0.0.1 --port 3001
 ```
 
-FastAPI serves interactive API docs at http://localhost:8000/docs.
-
-### Owner provisioning
-
-The existing local UF workspace is configured for user registration. For a fresh database, run the following from the backend directory in a trusted terminal. The command prompts for the owner's credentials and works once per database. Public registration can only create a pending user account.
+For a fresh native database, use the same owner provisioning module from the backend directory.
 
 ```bash
 ../.venv/bin/python -m app.provision_owner
 ```
 
-For a fresh Docker installation, run `docker compose exec api python -m app.provision_owner` after the database starts.
+### Connect a monitored service
 
-### Local AI
-
-The configured Mac uses `AI_PROVIDER=navigator` with a private `NAVIGATOR_API_KEY`. The backend sends incident evidence and runbook excerpts to UF for investigations, document text and queries for embeddings, and incident details and timelines for postmortems. The key budget is enforced by UF. Use the three NAVIGATOR model settings in .env.example to select compatible chat and embedding models. Clear AI_PROVIDER and restart the API and worker to return to the original provider configuration.
-
-The local configuration supports Ollama running the `qwen2.5:3b` language model and `nomic-embed-text` embeddings. Set `OPENAI_BASE_URL=http://127.0.0.1:11435/v1`, `AI_MODEL=qwen2.5:3b` and `EMBEDDING_MODEL=nomic-embed-text` in the ignored `.env`. For OpenAI or another compatible endpoint, provide the appropriate model, URL, and API key through that file. The AI worker validates the report's structure and log citation IDs before saving it. If a provider is unset, the evidence-only mode generates deterministic reports from logs and textual retrieval. The UI labels the mode.
-
-### Ingest independent services
-
-Register a service in the dashboard and copy its one-time ingestion key. In a terminal set `INCIDENTIQ_SERVICE_KEY` to that key, then run the provided simulated-service client:
+Register a service in the dashboard and securely copy its one-time ingestion key. Supply that key to the sample ingestion client through its `INCIDENTIQ_SERVICE_KEY` environment variable.
 
 ```bash
 .venv/bin/python scripts/simulate.py --service payment --scenario failure
 ```
 
-Repeat with independent registered keys for `order` and `auth`. The dashboard also includes a built-in event simulator.
+Use a different registered key for each monitored service. You can also generate synthetic events directly with the dashboard's **Simulate incident** control.
 
-## Architecture and consistency
+### Configure AI providers
 
-- Roles: admin, manager, engineer, viewer. Organization-scoped queries apply to every authenticated operation. Service-specific bearer keys authorize log ingestion.
-- The detector serializes per-service arrivals and uses a unique active-incident index to suppress duplicates. The incident and pending job are committed in the same PostgreSQL transaction.
-- PostgreSQL jobs retain attempts and leases. Celery periodically claims jobs with `FOR UPDATE SKIP LOCKED`. If a worker stops, expired jobs can be retried.
-- Incident and postmortem mutations check revision numbers and use transactions to preserve audit events.
-- WebSockets deliver organization-scoped invalidations by checking the durable changes table each second. Reloading the dashboard recovers current state.
-- Retrieval combines PostgreSQL text search with pgvector cosine similarity when embeddings are configured. Model outputs are hypotheses, and the incident's confirmed outcome is supplied by an authorized engineer.
-- Detection rules support repeated errors, high latency, and missing heartbeats. Simulation traffic is synthetic.
+Use `.env.example` to configure the provider URL, model names, optional API key and usage limits. Options include an OpenAI-compatible endpoint, a properly authorized NaviGator Toolkit key, or local Ollama.
 
-## Integration tests
+For local Ollama, the sample configuration uses the `qwen2.5:3b` chat model and `nomic-embed-text` embedding model. With external providers, keep credentials on the backend and use appropriate data handling and usage limits. The evidence-only fallback remains available when generation is disabled.
 
-Run `cd backend && ../.venv/bin/python -m pytest -q` with PostgreSQL available. The test creates a fresh temporary database, exercises 200 ingestion requests using 30 client workers, verifies deduplication, WebSocket notifications, organization isolation, role enforcement, assignment, stale writes, resolution, draft generation, and publication. The temporary database is removed afterward. The automated test uses evidence-only mode for deterministic results. Set `TEST_REAL_AI=1` to run the smaller 20-event workflow with the configured model. Both paths were verified locally. The 200-request TestClient run achieved 656.3 requests/s and 74.2 ms p95 request latency on this computer; it excludes model execution and public-network latency.
+## API overview
 
-## Docker deployment
+| Method and route | Purpose |
+| --- | --- |
+| `POST /api/auth/register` | Register an account |
+| `POST /api/auth/login` | Authenticate and establish a session |
+| `POST /api/services` | Register a monitored service |
+| `POST /api/ingest` | Ingest authenticated service telemetry |
+| `GET /api/incidents` | Retrieve workspace incidents |
+| `PATCH /api/incidents/{id}` | Update incident status and ownership |
+| `POST /api/incidents/{id}/investigate` | Queue an investigation |
+| `POST /api/incidents/{id}/ask` | Ask Copilot a question |
+| `GET /api/incidents/{id}/export` | Export an incident report |
+| `GET /api/analytics` | Retrieve workspace analytics |
+| `GET /api/status` | Retrieve published service status |
+| `WS /ws` | Receive real-time workspace updates |
 
-The provided Compose stack includes PostgreSQL/pgvector, Redis, API, worker, and web containers. Set a unique URL-safe `POSTGRES_PASSWORD` and AI connection settings in `.env`. With a cloud AI provider, set the provider URL and API key. A model running on another machine or container needs a reachable endpoint from the worker. For provider-free testing, leave the key empty and set the standard OpenAI endpoint. Run:
+## Testing and reliability
+
+The integration suite covers tenant isolation, role enforcement, credential changes, recovery, ingestion, deduplication, concurrent client requests, WebSocket updates, optimistic locking, incident resolution and postmortem publication.
+
+The concurrent-ingestion scenario sends 200 requests using 30 client workers against a temporary PostgreSQL database. Tests exercise the evidence-only mode for repeatable results and include an optional configured-model test with `TEST_REAL_AI=1`.
+
+Run against a configured development PostgreSQL instance with permission to create temporary test databases.
 
 ```bash
-docker compose up --build
+cd backend
+../.venv/bin/python -m pytest -q
 ```
 
-The Compose profile exposes the app and API on host loopback only. For a hosted deployment, use HTTPS and an authenticated reverse proxy, set `COOKIE_SECURE=true`, configure the exact frontend origin, and build the frontend with a reachable WebSocket endpoint. Use managed PostgreSQL/Redis or private-network data services. The Docker Compose files are prepared for a Linux deployment. No remote AWS resources have been provisioned.
+The public frontend build is validated with TypeScript and Next.js production compilation. Responsive layouts have been checked in Chrome across mobile and desktop widths.
 
-## Local configuration
+## Deployment and security
 
-- Public paths: web `/`, API health `/api/health`, API docs `/docs`.
-- Database schema: `backend/app/schema.sql`. Bootstrap is idempotent. The project uses parameterized SQL with Psycopg instead of an ORM.
-- No actual customer infrastructure is accessed by the sample services.
+LogIT is hosted on Oracle Cloud with Caddy-managed HTTPS. The public deployment uses a static Next.js export, a private FastAPI service, PostgreSQL, Redis and a Celery worker. The repository includes Docker Compose configurations and documented packaging scripts.
 
-## Security and response operations
+- Authentication uses hashed passwords and session tokens, secure HTTP-only cookies, rate limiting and optional authenticator MFA.
+- Administrator provisioning is restricted to a trusted server terminal. Public registration creates isolated workspaces.
+- Service keys are hashed, individually scoped and rotatable.
+- Logs and model evidence undergo pattern-based sensitive data redaction. Apply additional redaction at the source for real workloads.
+- An organization-level retention setting removes expired logs that are not linked to incidents.
+- Backup tooling supports PostgreSQL archives and isolated restore checks. Protect and retain the MFA encryption key separately.
+- Keep API keys, passwords, SSH keys, environment files, database dumps and backups outside version control.
 
-Open http://localhost:3001 and use Account security to enroll an authenticator. Preserve MFA_KEY separately from database archives. Losing it prevents decryption of enrolled secrets. New users need both email verification and approval. Existing accounts are grandfathered. For development only, LOCAL_MAIL=true with an insecure localhost origin and no SMTP host writes verification and reset messages to .local/mail. Treat these as credentials. The first FRONTEND_ORIGINS entry determines the link destination.
+See [Oracle deployment notes](deploy/oracle/README.md) for the public hosting configuration and [environment settings](.env.example) for available configuration options.
 
-In Settings, use Response operations to schedule shifts, set the resolution target and retention window, enter deployments, and choose one upstream dependency per service. Only services with public aliases appear at /status. Retention removes old logs without incident links. It does not prune incident history, audit records or archives. The worker escalates halfway through the resolution window to an active responder with manager/admin fallback. Configure SMTP_HOST, SMTP_PORT, MAIL_FROM and optional SMTP_USER and SMTP_PASSWORD for STARTTLS delivery. Set SLACK_WEBHOOK_URL for alerts. The webhook is deployment-wide, so use a dedicated deployment per audience.
+## Repository structure
 
-Incident details include related releases and incidents, historical text similarity, investigation chat and Markdown export. Redaction uses patterns and can miss novel secrets. Filter sensitive data at ingestion too. Latency analysis requires 60 samples and checks the newest 20 each minute. Remediation currently rotates the service ingestion key after separate approval. Update the sending service immediately using the newly revealed key.
+```text
+LogIT/
+├── frontend/          # Next.js UI, dashboards, Copilot and demo
+├── backend/
+│   ├── app/           # FastAPI, auth, detection, AI, workers and database
+│   └── tests/         # Integration and regression tests
+├── deploy/oracle/     # Public deployment configuration
+├── scripts/           # Setup, simulation, packaging, monitoring and backup
+├── compose.yaml      # Local containerized development
+├── compose.production.yaml
+├── .env.example       # Configuration template
+└── README.md
+```
 
-## Deployment and recovery
-
-For HTTPS set INCIDENTIQ_DOMAIN to a DNS name pointing at the host, allow ports 80 and 443, configure SMTP, and set a persistent Fernet MFA_KEY. Run `docker compose -f compose.yaml -f compose.production.yaml up -d --build`. Keep the loopback application ports private and expose only Caddy.
-
-On a native host with PostgreSQL client tools set PG_BIN to their directory and BACKUP_DIR to protected storage. With BACKUPS_ENABLED=true and Celery Beat running, the native worker backs up daily. For a manual check run `cd backend && ../.venv/bin/python -m app.backup`. This requires database creation privileges and verifies a restore in an isolated temporary database. The default archive directory is .local/backups. For Docker, schedule the command on a separate backup host with database access and matching PostgreSQL tools. The app image lacks those binaries. Encrypt and copy archives off-host and define a rotation policy before production.
+**Live application** — [logit.c17aebc4.nip.io](https://logit.c17aebc4.nip.io/)
