@@ -1,0 +1,18 @@
+{$INCIDENTIQ_DOMAIN} {
+    header Strict-Transport-Security "max-age=31536000"
+    header X-Content-Type-Options nosniff
+    header Referrer-Policy no-referrer
+    header X-Frame-Options DENY
+    request_body {
+        max_size 1MB
+    }
+    handle /ws {
+        reverse_proxy api:8000
+    }
+    handle /api/* {
+        reverse_proxy api:8000
+    }
+    handle {
+        reverse_proxy web:3001
+    }
+}

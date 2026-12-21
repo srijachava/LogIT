@@ -1,0 +1,55 @@
+services:
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      INCIDENTIQ_DOMAIN: ${INCIDENTIQ_DOMAIN:?}
+    volumes:
+      - ./site:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: incidentiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: incidentiq
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","incidentiq"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  api:
+    build: ./api
+    image: incidentiq-public-api:local
+    volumes: ["./api/app:/app/app:ro"]
+    restart: unless-stopped
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--no-access-log","--proxy-headers","--forwarded-allow-ips=*","--limit-concurrency","60"]
+    environment: &env
+      PUBLIC_WORKSPACES: "true"
+      MFA_KEY: ${MFA_KEY:?}
+      DEMO_MODE: "false"
+      DATABASE_URL: postgresql://incidentiq:${POSTGRES_PASSWORD}@postgres:5432/incidentiq
+      REDIS_URL: redis://redis:6379/0
+      COOKIE_SECURE: "true"
+      AI_DAILY_CALLS: "0"
+      FRONTEND_ORIGINS: https://logit.c17aebc4.nip.io
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    depends_on:
+      postgres: {condition: service_healthy}
+  worker:
+    image: incidentiq-public-api:local
+    volumes: ["./api/app:/app/app:ro"]
+    restart: unless-stopped
+    environment: *env
+    command: ["celery","-A","app.worker:celery","worker","--pool=solo","--beat","--schedule=/tmp/beat","--loglevel=WARNING"]
+    depends_on: [api,redis]
+volumes:
+  database:
+  certs:

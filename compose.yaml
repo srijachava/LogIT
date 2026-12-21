@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: incidentiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: incidentiq
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentiq -d incidentiq"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  api:
+    build: backend
+    environment: &backend_env
+      DATABASE_URL: postgresql://incidentiq:${POSTGRES_PASSWORD}@postgres:5432/incidentiq
+      REDIS_URL: redis://redis:6379/0
+      MFA_KEY: ${MFA_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4.1-mini}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      NAVIGATOR_API_KEY: ${NAVIGATOR_API_KEY:-}
+      NAVIGATOR_INVESTIGATION_MODEL: ${NAVIGATOR_INVESTIGATION_MODEL:-nemotron-3-super-120b-a12b}
+      NAVIGATOR_REPORT_MODEL: ${NAVIGATOR_REPORT_MODEL:-llama-3.3-70b-instruct}
+      NAVIGATOR_EMBEDDING_MODEL: ${NAVIGATOR_EMBEDDING_MODEL:-nomic-embed-text-v1.5}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:3001,http://127.0.0.1:3001}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  worker:
+    build: backend
+    environment: *backend_env
+    command: ["celery","-A","app.worker:celery","worker","--pool=solo","--beat","--schedule=/tmp/celerybeat","--loglevel=INFO"]
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    build:
+      context: frontend
+      args:
+        API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  postgres_data:
+  redis_data:

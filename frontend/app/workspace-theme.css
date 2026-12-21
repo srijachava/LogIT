@@ -1,0 +1,127 @@
+.access-screen,.shell{
+ --surface:#12121e;--line:#ffffff1a;--muted:#aaa9c1;--cyan:#bb9aff;
+ color:#faf9ff;background:#07070e;
+}
+.access-screen{
+ display:grid;place-items:center;position:relative;isolation:isolate;overflow:clip;
+ min-height:100svh;padding:32px 16px;
+ background:radial-gradient(ellipse at 50% 45%,#39206080,transparent 66%),#07070e
+}
+.access-screen:before,.shell .hero-banner:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(#d7bfff29 .8px,transparent 1px) 0 0/24px 24px;
+ mask-image:linear-gradient(transparent,#000,transparent);z-index:-1
+}
+.access-screen .lit-waves{height:clamp(420px,70vh,740px);top:50%;transform:translateY(-55%);opacity:.85}
+.access-box{display:grid;justify-items:center;gap:24px;width:min(100%,456px);min-width:0;animation:lit-up .55s both}
+.access-box .brand,.shell .brand{font-size:27px;letter-spacing:-1.2px;gap:0;font-weight:750}
+.access-box .brand svg,.shell .brand .logo{color:#a47cff;background:none;border:none;margin-right:8px}
+.shell .brand .logo svg{width:32px;height:32px}
+.access-box .brand span,.shell .brand span{color:#b698ff;margin:0}
+.access-box .login-form{
+ width:100%;min-width:0;grid-template-columns:minmax(0,1fr);padding:clamp(22px,5vw,38px);gap:14px;
+ border:1px solid #b89aff47;border-radius:22px;background:linear-gradient(135deg,#1b192bfd,#10101bfa 65%);
+ box-shadow:0 0 0 6px #ac8aff09,0 24px 80px #08031388
+}
+.access-box h1{font-size:clamp(25px,5vw,33px);letter-spacing:-.05em;text-align:center;line-height:1.12}
+.access-box .muted,.access-box .login-form>p:not([class]){text-align:center;color:#bcbad0;font-size:14px}
+.access-box .muted{margin-top:-6px}
+.access-box form{gap:17px;margin-top:10px}
+.access-box label,.access-password{display:grid;gap:8px;font-size:13px;color:#e2e0ef;font-weight:550}
+.access-box input{height:48px;font-size:16px;background:#0b0b14;border-radius:10px;border-color:#ffffff26;padding-inline:14px;font-weight:400}
+.access-box input::placeholder{color:#9291a9;font-size:14px}
+.access-box input:focus{outline:2px solid #a788ff;outline-offset:1px}
+.access-password{position:relative}
+.access-password input{padding-right:50px}
+.access-password button{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:48px;height:48px;color:#c8c2de;background:none;border:none}
+.access-box summary{cursor:pointer;color:#c8bfde;font-size:13px;padding:5px 0}
+.access-box details[open] label{margin-top:10px}
+.access-links{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.access-box .text-link{font-size:13px;min-height:36px;justify-content:center}
+.access-box .text-link:hover,.shell .text-link:hover{color:#eee6ff}
+.access-box .access-policy{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:#b7b3cb}
+.access-policy svg{flex:none;margin-top:2px;color:#b298ff}
+.access-box .btn.primary,.shell .btn.primary{
+ background:linear-gradient(115deg,#8054ee,#6838df);box-shadow:inset 0 1px #ffffff20,0 4px 20px #7544ff26;
+ border:1px solid #ffffff2b;border-radius:10px;transition:transform .2s,filter .2s
+}
+.access-box .btn.primary{min-height:49px;font-size:15px}
+.access-box .btn.primary:hover,.shell .btn.primary:hover{filter:brightness(1.14);transform:translateY(-2px)}
+.shell .sidebar{height:100dvh;background:linear-gradient(#151226,#0e0e18 34%);min-width:0}
+.shell .sidebar .nav-item{border-radius:9px;gap:10px;transition:background .2s,color .2s}
+.shell .nav-item:hover,.shell .icon-button:hover{background:#a382ff18;color:white}
+.shell .nav-item.selected{background:linear-gradient(95deg,#7747e155,#7747e11a);color:#e3d5ff;box-shadow:inset 3px 0 #a882ff}
+.shell .nav-item.selected svg{color:#c5a6ff}
+.shell .org,.shell .user{overflow-wrap:anywhere}
+.shell .org>div,.shell .user>div{min-width:0}
+.shell .topbar{background:#0e0d18ee;backdrop-filter:blur(20px)}
+.shell .content{grid-template-columns:minmax(0,1fr)}
+.shell .hero-banner{
+ isolation:isolate;min-height:164px;border:1px solid #b28aff4f;border-radius:19px;
+ background:radial-gradient(ellipse at 90% 80%,#7546de66,transparent 55%),linear-gradient(110deg,#171625,#211538);
+ animation:lit-up .45s both
+}
+.shell .hero-banner .lit-waves{height:165%;width:135%;top:-43%;right:0;opacity:.75;mask-image:linear-gradient(to right,transparent 52%,black 88%)}
+.shell .hero-banner h1{font-size:clamp(30px,3vw,46px);letter-spacing:-.055em;line-height:1.1;color:#f5f1ff}
+.shell .hero-banner p:not(.eyebrow){color:#c8c6da;max-width:50ch}
+.shell .hero-pulse{display:none}
+.shell .metric,.shell .card{border-radius:15px;background:linear-gradient(125deg,#181726,#10101a 85%)}
+.shell .metric{animation:lit-up .45s .08s both;transition:border-color .25s}
+.shell .metric:nth-child(2){animation-delay:.14s}
+.shell .metric:nth-child(3){animation-delay:.2s}
+.shell .metric:nth-child(4){animation-delay:.26s}
+.shell .metric:hover{border-color:#af8fff88}
+.shell .metric-top{color:#dbd7ec}
+.shell .metric>strong{font-weight:650;letter-spacing:-.045em}
+.shell .metric>p,.shell .card-head p{color:#aaa9c1}
+.shell .card-head{gap:12px;flex-wrap:wrap}
+.shell .card-head h2{font-size:18px;letter-spacing:-.035em}
+.shell th,.shell tbody tr:hover{background:#a58cff0c;color:#c8c2de}
+.shell th{padding-block:13px}
+.shell .row-link{color:#f5f2ff}
+.shell .row-link:hover{color:#c4aaff}
+.shell .nav-scrim{display:none}
+@media(max-width:1150px){
+ .shell .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shell .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:900px){
+ .shell .incident-list table,.shell .incident-list tbody{display:block}
+ .shell .incident-list thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .shell .incident-list tr{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;border-top:1px solid var(--line);position:relative}
+ .shell .incident-list td{border:none;padding:0;white-space:normal}
+ .shell .incident-list td:first-child{width:100%;padding-right:36px}
+ .shell .incident-list td:last-child{position:absolute;top:15px;right:0}
+ .shell .incident-list .row-link{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+ .shell .incident-owner{width:100%;color:#c7c3db}
+ .shell .incident-owner:before{content:"Assignee · "}
+ .shell .hero-banner .lit-waves{opacity:.4}
+}
+@media(max-width:700px){
+ .shell .sidebar{width:min(290px,87vw);box-shadow:none}
+ .shell .sidebar .nav-item{min-height:42px}
+ .shell .nav-scrim{display:block;position:fixed;inset:0;background:#040411aa;border:0;z-index:5}
+ .shell .top-actions .btn,.shell .topbar .icon-button{height:40px;width:40px;justify-content:center}
+ .shell .metrics{gap:10px}
+ .shell .metric-top{flex-direction:column-reverse;align-items:start;justify-content:start;font-size:12px;gap:10px}
+ .shell .metric{grid-template-rows:1fr auto auto;overflow-wrap:anywhere}
+ .shell .hero-banner{padding:20px;min-height:145px}
+ .shell .hero-banner h1{font-size:clamp(24px,7vw,34px)}
+ .shell .card-head h2{font-size:17px}
+ .shell input,.shell select,.shell textarea{font-size:16px}
+ .access-screen .lit-waves{top:26%;width:130%;left:-15%}
+ .access-box{gap:20px}
+}
+@media(max-width:400px){
+ .access-links{flex-direction:column}
+ .shell .metric{padding:10px}
+ .shell .hero-banner{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .shell .metric,.shell .hero-banner,.access-box,.access-screen .lit-waves g,.shell .lit-waves g{animation:none}
+}
+
+.password-input{display:flex;position:relative;align-items:center}
+.password-input input{padding-right:44px}
+.password-input button{position:absolute;right:0;top:0;height:100%;min-width:42px;display:grid;place-items:center;border:0;background:none;color:#c8c2de}
+.password-input button:hover{color:#fff}

@@ -1,0 +1,40 @@
+services:
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
+  edge:
+    restart: unless-stopped
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      INCIDENTIQ_DOMAIN: ${INCIDENTIQ_DOMAIN:?set production hostname}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api, web]
+  api:
+    restart: unless-stopped
+    environment: &secure
+      FRONTEND_ORIGINS: https://${INCIDENTIQ_DOMAIN}
+      COOKIE_SECURE: "true"
+      DEMO_MODE: "false"
+      AI_DAILY_CALLS: "0"
+      AI_PROVIDER: ""
+      OPENAI_API_KEY: ""
+      NAVIGATOR_API_KEY: ""
+      SLACK_WEBHOOK_URL: ""
+      LOCAL_MAIL: "false"
+      MFA_KEY: ${MFA_KEY:?set persistent MFA encryption key}
+      SMTP_USER: ${SMTP_USER:?set SMTP username}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP password}
+      SMTP_HOST: ${SMTP_HOST:?set mail host}
+      MAIL_FROM: ${MAIL_FROM:?set sender address}
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--proxy-headers","--forwarded-allow-ips=*"]
+  worker:
+    restart: unless-stopped
+    environment: *secure
+volumes:
+  caddy_data:

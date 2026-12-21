@@ -1,0 +1,37 @@
+logit.c17aebc4.nip.io {
+ header {
+    Strict-Transport-Security "max-age=86400"
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    X-Frame-Options DENY
+    Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' wss://logit.c17aebc4.nip.io"
+    -Server
+ }
+ request_body {
+    max_size 64KB
+ }
+ @private path /api/auth/demo /api/auth/request/* /api/auth/redeem/*
+ handle @private {
+    respond 404
+ }
+ @backend path /ws /api/*
+ handle @backend {
+    reverse_proxy api:8000
+ }
+ handle {
+    root * /srv
+    header Cache-Control "no-cache"
+    file_server
+ }
+}
+
+tracenova.c17aebc4.nip.io, {$INCIDENTIQ_DOMAIN} {
+ handle /api/ingest {
+    reverse_proxy api:8000
+ }
+ @link method GET HEAD
+ handle @link {
+    redir https://logit.c17aebc4.nip.io{path} 302
+ }
+ respond 410
+}
