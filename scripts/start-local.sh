@@ -35,7 +35,7 @@ if ! curl -fsS http://127.0.0.1:3001/api/health >/dev/null 2>&1; then
   (cd frontend; npm run build && nohup npm start -- --hostname 127.0.0.1 --port 3001 >../.local/web.log 2>&1 &)
 fi
 for attempt in {1..30}; do
-  if curl -fsS http://127.0.0.1:3001/api/health >/dev/null 2>&1; then echo "IncidentIQ: http://localhost:3001/"; exit 0; fi
+  if curl -fsS http://127.0.0.1:3001/api/health >/dev/null 2>&1; then echo "LogIT: http://localhost:3001/"; exit 0; fi
   sleep 1
 done
 echo "Frontend startup failed; see .local/web.log"

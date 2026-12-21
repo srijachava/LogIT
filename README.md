@@ -251,6 +251,8 @@ LogIT is hosted on Oracle Cloud with Caddy-managed HTTPS. The public deployment 
 - Backup tooling supports PostgreSQL archives and isolated restore checks. Protect and retain the MFA encryption key separately.
 - Keep API keys, passwords, SSH keys, environment files, database dumps and backups outside version control.
 
+The local project folder is named `LogIT`. Existing installations retain their original Compose project and database identifiers for data compatibility.
+
 See [Oracle deployment notes](deploy/oracle/README.md) for the public hosting configuration and [environment settings](.env.example) for available configuration options.
 
 ## Repository structure

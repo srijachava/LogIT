@@ -1,3 +1,5 @@
+# Preserve the existing Compose project and database volumes across folder renames.
+name: incidentiq
 services:
   postgres:
     image: pgvector/pgvector:pg17
